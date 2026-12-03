@@ -19,8 +19,9 @@ type pair struct {
 func partOne(fileBuf []byte) {
 	numOfSquares := 0
 
-	positions := make(map[pair]bool, 0)
-	gridSideLength := 0
+	positions := make([]pair, 0)
+	trees := make([]bool, 0)
+	numOfRows := 0
 	for line := range bytes.Lines(fileBuf) {
 		line = bytes.TrimSpace(line)
 		if len(line) == 0 {
@@ -29,33 +30,45 @@ func partOne(fileBuf []byte) {
 		for j, b := range line {
 			switch b {
 			case '.':
+				trees = append(trees, false)
 			case '#':
-				// treeMap[i][j] = true
-				positions[pair{gridSideLength, j}] = true
+				positions = append(positions, pair{numOfRows, j})
+				trees = append(trees, true)
 			default:
 				continue
 			}
 		}
-		gridSideLength++
+		numOfRows++
 	}
 
-	for point := range positions {
-		for sideLength := 1; sideLength < gridSideLength-point.r && sideLength < gridSideLength-point.c; sideLength++ {
-			// there needs to be a tree at the right, under, and bottom right to be a square
-			if positions[pair{point.r + sideLength, point.c}] && positions[pair{point.r, point.c + sideLength}] && positions[pair{point.r + sideLength, point.c + sideLength}] {
+	for i := 0; i < len(positions); i++ {
+		p1 := positions[i]
+		for j := i + 1; j < len(positions); j++ {
+			p2 := positions[j]
+			if p2.r != p1.r {
+				break
+			}
+			bottomRow := p1.r + p2.c - p1.c
+			if bottomRow >= numOfRows {
+				break
+			}
+			if trees[numOfRows*bottomRow+p1.c] && trees[numOfRows*bottomRow+p2.c] {
 				numOfSquares++
 			}
 		}
 	}
+
 	fmt.Println(numOfSquares)
 }
 
 // Part two adds the possibility of rotated squares. We don't need to check rotations >= 90°, as it would return to be a normal square.
 func partTwo(fileBuf []byte) {
+
 	numOfSquares := 0
 
-	positions := make(map[pair]bool, 0)
-	gridSideLength := 0
+	positions := make([]pair, 0)
+	trees := make([]bool, 0)
+	numOfRows := 0
 	for line := range bytes.Lines(fileBuf) {
 		line = bytes.TrimSpace(line)
 		if len(line) == 0 {
@@ -64,31 +77,37 @@ func partTwo(fileBuf []byte) {
 		for j, b := range line {
 			switch b {
 			case '.':
+				trees = append(trees, false)
 			case '#':
-				positions[pair{gridSideLength, j}] = true
+				positions = append(positions, pair{numOfRows, j})
+				trees = append(trees, true)
 			default:
 				continue
 			}
 		}
-		gridSideLength++
+		numOfRows++
 	}
 
-	for point := range positions {
-		// we need to check, for any potential square that is rotated
-		// the number of check i believe can be reduced by a lot
-		for sideLength := 1; sideLength < gridSideLength; sideLength++ {
-			for rotation := 0; rotation < sideLength; rotation++ {
-				horizontalDistance := sideLength - rotation
-				verticalDistance := rotation
-				p2 := pair{point.r + verticalDistance, point.c + horizontalDistance}
-				p3 := pair{p2.r + horizontalDistance, p2.c - verticalDistance}
-				p4 := pair{point.r + horizontalDistance, point.c - verticalDistance}
-				if positions[p2] && positions[p3] && positions[p4] {
-					numOfSquares++
-				}
+	for i := 0; i < len(positions); i++ {
+		p1 := positions[i]
+		for j := i + 1; j < len(positions); j++ {
+			p2 := positions[j]
+
+			horizontalMovement := p2.c - p1.c
+			verticalMovement := p2.r - p1.r
+
+			if horizontalMovement <= 0 || p1.c-verticalMovement < 0 || p2.r+horizontalMovement >= numOfRows {
+				continue
+			}
+
+			p3 := pair{p2.r + horizontalMovement, p2.c - verticalMovement}
+			p4 := pair{p1.r + horizontalMovement, p1.c - verticalMovement}
+			if trees[numOfRows*p3.r+p3.c] && trees[numOfRows*p4.r+p4.c] {
+				numOfSquares++
 			}
 		}
 	}
+
 	fmt.Println(numOfSquares)
 }
 
