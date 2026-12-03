@@ -96,12 +96,14 @@ func partTwo(fileBuf []byte) {
 			horizontalMovement := p2.c - p1.c
 			verticalMovement := p2.r - p1.r
 
+			// these checks are: second points must be on the right of the first, the bottom-left and bottom-right points must not be outside the grid
 			if horizontalMovement <= 0 || p1.c-verticalMovement < 0 || p2.r+horizontalMovement >= numOfRows {
 				continue
 			}
 
 			p3 := pair{p2.r + horizontalMovement, p2.c - verticalMovement}
 			p4 := pair{p1.r + horizontalMovement, p1.c - verticalMovement}
+
 			if trees[numOfRows*p3.r+p3.c] && trees[numOfRows*p4.r+p4.c] {
 				numOfSquares++
 			}
